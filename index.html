@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09070b"><meta name="description" content="An animated bouquet of lilies, roses and a blue morpho butterfly.">
+<title>Basmala Flower — An Animated Bouquet</title>
+<style>
+:root{color-scheme:dark;--pink:#f6a9c5;--muted:#bcaab4}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 38%,#281421 0,#100b12 43%,#070609 100%);color:#fff;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;overflow-x:hidden}
+main{width:min(100%,980px);padding:24px 18px 30px;text-align:center}.eyebrow{letter-spacing:.28em;text-transform:uppercase;font-size:11px;color:#d99bb6}.title{font-family:Georgia,serif;font-weight:400;font-size:clamp(34px,7vw,62px);margin:10px 0 5px}.sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+.stage{position:relative;margin:auto;width:min(100%,560px);aspect-ratio:4/5;border:1px solid #ffffff18;border-radius:28px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#422039 0,#211323 42%,#0a0810 78%);box-shadow:0 28px 100px #0009,inset 0 0 70px #e78db31c}
+canvas{display:block;width:100%;height:100%}.glow{position:absolute;inset:8%;pointer-events:none;border-radius:50%;background:#f5a5c51a;filter:blur(55px)}
+.controls{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:18px auto 0}.controls button{border:1px solid #e9b7cd55;color:#ffeaf2;background:#ffffff0b;padding:10px 18px;border-radius:999px;font-size:13px;cursor:pointer;backdrop-filter:blur(10px)}.controls button:hover{background:#f4a8c522}.controls button:focus-visible{outline:2px solid #ffc6df;outline-offset:3px}
+.note{color:#988794;font-size:12px;margin-top:16px}.credit{font-family:Georgia,serif;font-style:italic;color:#d6a8bd;margin-top:20px;font-size:15px}
+</style></head>
+<body><main><div class="eyebrow">A little piece of beauty</div><h1 class="title">Basmala Flower</h1><p class="sub">Lilies, roses & a dancing blue butterfly</p>
+<div class="stage"><div class="glow"></div><canvas id="art" aria-label="Animated bouquet of pink lilies and roses with a blue butterfly"></canvas></div>
+<div class="controls"><button id="pause" type="button">Ⅱ Pause</button><button id="restart" type="button">↻ Restart</button><button id="fullscreen" type="button">⛶ Full screen</button></div>
+<div class="credit">Made to bloom, just for you.</div><p class="note">Move your pointer over the bouquet to explore the scene.</p></main>
+<script>
+(()=>{
+const canvas=document.getElementById('art'),ctx=canvas.getContext('2d');let w=0,h=0,dpr=1,t=0,paused=false,last=0,started=performance.now();
+const TAU=Math.PI*2;
+function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);w=r.width;h=r.height;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+new ResizeObserver(resize).observe(canvas);resize();
+function pathPetal(x,y,angle,len,width,fill,edge='#fff6',curl=0){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-width*.8,-len*.28,-width*(1.2+curl),-len*.78,0,-len);ctx.bezierCurveTo(width*(1.2+curl),-len*.78,width*.8,-len*.28,0,0);ctx.closePath();let g=ctx.createLinearGradient(0,0,0,-len);g.addColorStop(0,'#fff2');g.addColorStop(.35,fill);g.addColorStop(1,'#fff');ctx.fillStyle=g;ctx.shadowColor=fill;ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle=edge;ctx.lineWidth=.7;ctx.stroke();ctx.beginPath();ctx.moveTo(0,-len*.08);ctx.quadraticCurveTo(width*.12,-len*.48,0,-len*.94);ctx.strokeStyle='#ffffff55';ctx.lineWidth=.8;ctx.stroke();ctx.restore()}
+function rose(x,y,r,phase){ctx.save();ctx.translate(x,y);for(let layer=0;layer<5;layer++){let n=9+layer*2,rr=r*(.28+layer*.16);for(let i=0;i<n;i++){let a=i*TAU/n+phase+layer*.3;ctx.save();ctx.translate(Math.cos(a)*rr*.27,Math.sin(a)*rr*.27);ctx.rotate(a+Math.PI/2);ctx.beginPath();ctx.ellipse(0,-rr*.36,rr*.27,rr*.48,0,0,TAU);let g=ctx.createLinearGradient(0,-rr,0,rr);g.addColorStop(0,layer%2?'#ffe0df':'#fff0d8');g.addColorStop(1,layer%2?'#c94e79':'#bd8b60');ctx.fillStyle=g;ctx.shadowColor='#f18da9';ctx.shadowBlur=8;ctx.fill();ctx.restore()}}ctx.restore()}
+function lily(x,y,r,rot,breathe){ctx.save();ctx.translate(x,y);ctx.rotate(rot);for(let i=0;i<6;i++){let a=i*TAU/6;pathPetal(0,0,a,r*(1.05+breathe*.035),r*.36,i%2?'#f8a5c9':'#fff0f5','#ffffff9c',.2)}ctx.fillStyle='#d8e47c';ctx.beginPath();ctx.ellipse(0,-r*.12,r*.16,r*.23,0,0,TAU);ctx.fill();for(let i=0;i<6;i++){let a=i*TAU/6;let ex=Math.cos(a)*r*.55,ey=-r*.5+Math.sin(a)*r*.48;ctx.strokeStyle='#e7dca0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-r*.1);ctx.quadraticCurveTo(ex*.7,ey*.8,ex,ey);ctx.stroke();ctx.fillStyle='#a94b39';ctx.beginPath();ctx.ellipse(ex,ey,3.5,6,a,0,TAU);ctx.fill()}ctx.restore()}
+function leaf(x,y,a,len,scale=1){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(scale,scale);ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(34,-len*.48,0,-len);ctx.quadraticCurveTo(-23,-len*.52,0,0);let g=ctx.createLinearGradient(0,0,0,-len);g.addColorStop(0,'#173b2c');g.addColorStop(.6,'#4c9257');g.addColorStop(1,'#a2c77d');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#b2d08b77';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-len*.94);ctx.stroke();ctx.restore()}
+function butterfly(x,y,flap){ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t*1.7)*.12);let f=Math.abs(Math.sin(flap));for(let s of [-1,1]){ctx.save();ctx.scale(s,1);ctx.fillStyle='#258df5';ctx.strokeStyle='#a7e8ff';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(10,-22,13,-48,34,-44);ctx.bezierCurveTo(49,-40,42,-13,4,2);ctx.bezierCurveTo(29,2,32,23,15,27);ctx.bezierCurveTo(4,28,1,12,0,0);ctx.closePath();ctx.globalAlpha=.72+.25*f;ctx.shadowColor='#47baff';ctx.shadowBlur=17;ctx.fill();ctx.stroke();ctx.restore()}ctx.fillStyle='#172c52';ctx.beginPath();ctx.ellipse(0,0,3,14,0,0,TAU);ctx.fill();ctx.strokeStyle='#c6edff';ctx.beginPath();ctx.moveTo(-1,-10);ctx.quadraticCurveTo(-12,-26,-14,-27);ctx.moveTo(1,-10);ctx.quadraticCurveTo(12,-26,14,-27);ctx.stroke();ctx.restore()}
+function draw(now){if(!paused){let dt=Math.min((now-last)/1000,.04);t+=dt}last=now;ctx.clearRect(0,0,w,h);let s=Math.min(w/560,h/700),cx=w/2,base=h*.83;ctx.save();ctx.translate(cx,base);ctx.scale(s,s);
+let breathe=Math.sin(t*1.7)*.5+.5,rot=t*.12;
+let grd=ctx.createRadialGradient(0,-330,20,0,-280,310);grd.addColorStop(0,'#f6b6d52a');grd.addColorStop(1,'#09070b00');ctx.fillStyle=grd;ctx.fillRect(-300,-700,600,700);
+// stems and foliage
+for(let i=0;i<17;i++){let a=i*2.399,rad=60+(i%5)*15,ex=Math.cos(a)*rad,ey=-180-(i%7)*26;ctx.strokeStyle='#315d3b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,-20);ctx.quadraticCurveTo(ex*.4,-110,ex,ey);ctx.stroke();if(i%2===0)leaf(ex*.58,-105+(i%4)*-12,a+.8,75+(i%4)*12,.8)}
+// flower arrangement, back roses
+for(let i=0;i<13;i++){let a=i*2.4,rad=75+(i%4)*21;rose(Math.cos(a)*rad,-245-Math.sin(a)*35-(i%3)*17,17+(i%3)*3,a*.3)}
+// lilies as focal flowers
+const flowers=[[-105,-410,62,-.2],[15,-475,69,.18],[122,-395,57,.3],[-5,-330,53,-.1],[-155,-320,40,.2],[160,-300,40,-.3]];
+flowers.forEach(([x,y,r,a],i)=>lily(x,y+Math.sin(t*1.5+i)*3,r,a+rot*.18,breathe));
+// front foliage and wrapping
+for(let i=0;i<11;i++){let a=Math.PI+i*Math.PI/10;leaf(Math.cos(a)*55,-90, a,105+(i%3)*15,.9)}
+ctx.fillStyle='#d77f9e';ctx.beginPath();ctx.moveTo(-125,-175);ctx.quadraticCurveTo(-160,-80,-85,-25);ctx.quadraticCurveTo(0,5,85,-25);ctx.quadraticCurveTo(155,-100,125,-175);ctx.quadraticCurveTo(0,-130,-125,-175);ctx.fill();ctx.strokeStyle='#ffc4d8';ctx.lineWidth=3;ctx.stroke();
+ctx.fillStyle='#f7dce1';ctx.beginPath();ctx.ellipse(0,-29,53,13,0,0,TAU);ctx.fill();
+ctx.strokeStyle='#fce3e9';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-5,-105);ctx.bezierCurveTo(-100,-160,-100,-55,-20,-75);ctx.bezierCurveTo(40,-100,105,-125,16,-160);ctx.stroke();ctx.beginPath();ctx.moveTo(4,-102);ctx.bezierCurveTo(60,-65,95,-40,105,-15);ctx.stroke();
+// butterfly circles around bouquet
+let bx=Math.sin(t*.8)*190,by=-430+Math.cos(t*1.2)*58;butterfly(bx,by,t*10);
+ctx.restore();
+// tiny ambient sparkles
+for(let i=0;i<34;i++){let x=(i*97.3+Math.sin(t*.4+i)*18)%w,y=(i*151.7+Math.cos(t*.5+i)*20)%h;ctx.globalAlpha=.18+.25*(.5+.5*Math.sin(t*2+i));ctx.fillStyle='#ffd8e9';ctx.beginPath();ctx.arc(x,y,1+(i%3)*.5,0,TAU);ctx.fill()}ctx.globalAlpha=1;
+requestAnimationFrame(draw)}
+last=performance.now();requestAnimationFrame(draw);
+document.getElementById('pause').onclick=e=>{paused=!paused;e.currentTarget.textContent=paused?'▶ Play':'Ⅱ Pause'};
+document.getElementById('restart').onclick=()=>{t=0;last=performance.now();paused=false;document.getElementById('pause').textContent='Ⅱ Pause'};
+document.getElementById('fullscreen').onclick=()=>{const el=document.querySelector('.stage');if(!document.fullscreenElement)el.requestFullscreen?.();else document.exitFullscreen?.()};
+})();
+</script></body></html>
